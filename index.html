@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mes Recettes</title>
+<style>
+    body { font-family: Arial; margin:0; padding:0; display:flex; flex-direction:column; height:100vh; background:#f5f5f5; }
+    header { padding:15px 20px; text-align:center; background:#0078D7; color:white; font-size:24px; position:relative; }
+    #backBtn { position:absolute; left:20px; top:50%; transform:translateY(-50%); padding:8px 12px; font-size:16px; background:white; color:#0078D7; border:none; border-radius:5px; cursor:pointer; display:none; }
+    #buttons { display:flex; justify-content:center; gap:15px; padding:20px; flex-wrap:wrap; transition:opacity 0.3s; }
+    .button { padding:15px 20px; font-size:18px; border:none; border-radius:8px; background:#0078D7; color:white; cursor:pointer; text-align:center; text-decoration:none; }
+    .button:hover { background:#005a9e; }
+    #webview { flex:1; border:none; width:100%; display:none; }
+</style>
+</head>
+<body>
+<header>
+    <button id="backBtn" onclick="goBack()">← Retour</button>
+    Mes Recettes
+</header>
+
+<div id="buttons">
+    <button class="button" onclick="openPage('https://drive.google.com/file/d/13GI6NJ8X7bA2W3G3gLT4RmKQBI9FNmw2/preview')">Pain</button>
+    <button class="button" onclick="openPage('https://www.moulinex.fr/recette/liste')">Click Chef</button>
+    <button class="button" onclick="openPage('https://www.marmiton.org/')">Marmiton</button>
+</div>
+
+<iframe id="webview" src="" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
+
+<script>
+const buttonsDiv = document.getElementById("buttons");
+const webview = document.getElementById("webview");
+const backBtn = document.getElementById("backBtn");
+
+function openPage(url) {
+    // Forcer Google Drive PDF /preview si nécessaire
+    if (url.includes("drive.google.com") && !url.includes("/preview")) {
+        if (url.includes("/view")) url = url.replace("/view","/preview");
+        else url += "/preview";
+    }
+
+    // Masquer boutons et afficher iframe
+    buttonsDiv.style.display = "none";
+    webview.style.display = "block";
+    backBtn.style.display = "block";
+
+    webview.src = url;
+
+    // Intercepter les clics internes quand possible (pages hébergées par toi)
+    webview.onload = () => {
+        try {
+            const links = webview.contentDocument.querySelectorAll("a");
+            links.forEach(a => {
+                a.setAttribute("target","_self");
+            });
+        } catch(e) {
+            // Impossible à cause de CORS pour les sites externes : on laisse tomber
+            console.log("Navigation interne impossible pour ce site externe.");
+        }
+    }
+}
+
+function goBack() {
+    webview.style.display = "none";
+    buttonsDiv.style.display = "flex";
+    backBtn.style.display = "none";
+    webview.src = "";
+}
+</script>
+</body>
+</html>
